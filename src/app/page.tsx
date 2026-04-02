@@ -1,65 +1,154 @@
-import Image from "next/image";
+"use client";
+
+import { useRef, useCallback, useState } from "react";
+import Hero from "@/components/sections/Hero";
+import StorySection from "@/components/sections/StorySection";
+import SizeStep from "@/components/configurator/SizeStep";
+import FinishStep from "@/components/configurator/FinishStep";
+import EnvironmentStep from "@/components/configurator/EnvironmentStep";
+import Summary from "@/components/sections/Summary";
+import Contact from "@/components/sections/Contact";
+import ProgressDock from "@/components/ui/ProgressBar";
+import {
+  DEFAULT_CONFIG,
+  SIZE_DATA,
+  FINISH_DATA,
+  type PodConfig,
+} from "@/lib/store";
+
+type SectionId =
+  | "hero"
+  | "transition"
+  | "size"
+  | "story-1"
+  | "finish"
+  | "story-2"
+  | "environment"
+  | "story-3"
+  | "summary"
+  | "contact";
 
 export default function Home() {
+  const [config, setConfig] = useState<PodConfig>(DEFAULT_CONFIG);
+
+  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+
+  const setRef = useCallback(
+    (id: SectionId) => (el: HTMLElement | null) => {
+      sectionRefs.current[id] = el;
+    },
+    []
+  );
+
+  const scrollTo = useCallback((id: SectionId) => {
+    sectionRefs.current[id]?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, []);
+
+  const updateConfig = useCallback((partial: Partial<PodConfig>) => {
+    setConfig((prev) => ({ ...prev, ...partial }));
+  }, []);
+
+  const configLabel = `${config.size} · ${FINISH_DATA[config.finish].label} · ${config.environment}`;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="relative z-10">
+      <ProgressDock configLabel={configLabel} />
+
+      {/* Hero */}
+      <div ref={setRef("hero")} id="hero">
+        <Hero config={config} onExplore={() => scrollTo("transition")} />
+      </div>
+
+      {/* Transition — immersive story */}
+      <div ref={setRef("transition")} id="transition">
+        <StorySection
+          eyebrow="Step into the preview"
+          headline="This is not a catalog. It is a guided arrival."
+          subtext="You never start from scratch here. Every screen narrows the field, keeps the quality high, and helps the right version reveal itself quickly."
+          image="/story-sanctuary.png"
+          ctaLabel="Begin with the footprint"
+          onCta={() => scrollTo("size")}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+
+      {/* Size */}
+      <div ref={setRef("size")} id="size">
+        <SizeStep
+          config={config}
+          onSelect={(size) => updateConfig({ size })}
+          onNext={() => scrollTo("story-1")}
+        />
+      </div>
+
+      {/* Story 1 */}
+      <div ref={setRef("story-1")} id="story-1">
+        <StorySection
+          eyebrow="A place of your own"
+          headline="Space that feels resolved before you step inside."
+          subtext="The pod is pre-composed to feel calm immediately. No noise, no layout anxiety, no pile of choices asking for permission."
+          image="/story-sanctuary-closeup.png"
+          ctaLabel="Shape the footprint"
+          onCta={() => scrollTo("finish")}
+        />
+      </div>
+
+      {/* Finish */}
+      <div ref={setRef("finish")} id="finish">
+        <FinishStep
+          config={config}
+          onSelect={(finish) => updateConfig({ finish })}
+          onNext={() => scrollTo("story-2")}
+        />
+      </div>
+
+      {/* Story 2 */}
+      <div ref={setRef("story-2")} id="story-2">
+        <StorySection
+          eyebrow="Built for anywhere"
+          headline="Engineered to settle into any terrain."
+          subtext="Desert heat, mountain cold, city rooftops. The structure adapts. The experience stays the same."
+          image="/story-backyard.png"
+          ctaLabel="Choose the setting"
+          onCta={() => scrollTo("environment")}
+        />
+      </div>
+
+      {/* Environment */}
+      <div ref={setRef("environment")} id="environment">
+        <EnvironmentStep
+          config={config}
+          onSelect={(environment) => updateConfig({ environment })}
+          onNext={() => scrollTo("story-3")}
+        />
+      </div>
+
+      {/* Story 3 */}
+      <div ref={setRef("story-3")} id="story-3">
+        <StorySection
+          eyebrow="Designed to disappear"
+          headline="It doesn't compete with the view. It becomes part of it."
+          subtext="Minimal footprint. Maximum presence. The architecture recedes so the landscape can lead."
+          image="/story-landscape.png"
+          ctaLabel="See your configuration"
+          onCta={() => scrollTo("summary")}
+        />
+      </div>
+
+      {/* Summary */}
+      <div ref={setRef("summary")} id="summary">
+        <Summary
+          config={config}
+          onStartProject={() => scrollTo("contact")}
+        />
+      </div>
+
+      {/* Contact */}
+      <div ref={setRef("contact")} id="contact">
+        <Contact config={config} />
+      </div>
+    </main>
   );
 }
