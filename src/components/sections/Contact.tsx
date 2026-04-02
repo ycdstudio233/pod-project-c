@@ -37,6 +37,33 @@ const TIMELINE_OPTIONS = [
   },
 ];
 
+const FAQ_ITEMS = [
+  {
+    q: "Do I need a permit?",
+    a: "It depends on your location and pod size. We handle the research and filing for you as part of our site check process — at no extra cost.",
+  },
+  {
+    q: "What foundation does it need?",
+    a: "Most pods sit on a simple concrete pad or helical piers. We assess your site and recommend the best option. Foundation prep is included.",
+  },
+  {
+    q: "How is it delivered?",
+    a: "Your pod arrives fully assembled on a flatbed truck. We coordinate crane placement and connect utilities on-site, typically in 1–2 days.",
+  },
+  {
+    q: "Is financing available?",
+    a: "Yes. We partner with lenders offering terms from 5–15 years. Monthly payments can be as low as a few hundred dollars depending on configuration.",
+  },
+  {
+    q: "Can I customize beyond the configurator?",
+    a: "Absolutely. The configurator covers the main choices, but our team can accommodate custom requests for layout, materials, and add-ons during the design phase.",
+  },
+  {
+    q: "What about plumbing and electrical?",
+    a: "Every pod comes pre-wired and plumbing-ready. During setup, we connect to your existing utilities. All work is done by licensed professionals.",
+  },
+];
+
 export default function Contact({ config }: ContactProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [location, setLocation] = useState("");
@@ -44,6 +71,7 @@ export default function Contact({ config }: ContactProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const price = calculatePrice(config);
   const stepLabels = ["Where will this go?", "Timeline", "Contact info"];
@@ -58,7 +86,6 @@ export default function Contact({ config }: ContactProps) {
     if (stepIndex < 2) {
       setStepIndex(stepIndex + 1);
     } else {
-      // PLACEHOLDER: Wire to CRM / API
       console.log("Submitted:", { location, timeline, name, email, config });
       setSubmitted(true);
     }
@@ -101,7 +128,8 @@ export default function Contact({ config }: ContactProps) {
                         Where will your pod go?
                       </h2>
                       <p className="text-sm text-white/50 mb-6">
-                        A general area is fine — we&apos;ll figure out the details together.
+                        A general area is fine — we&apos;ll figure out the
+                        details together.
                       </p>
 
                       <div className="flex flex-wrap gap-2 mb-4">
@@ -125,7 +153,7 @@ export default function Contact({ config }: ContactProps) {
                         placeholder="Or type your location..."
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
-                        className="w-full bg-white/[0.04] border border-white/[0.1] rounded-xl px-5 py-4 text-white text-sm placeholder-white/30 focus:outline-none focus:border-white/25 transition-colors"
+                        className="w-full bg-white/[0.04] border border-white/[0.1] rounded-[1.6rem] px-5 py-4 text-white text-sm placeholder-white/30 focus:outline-none focus:border-white/25 transition-colors"
                       />
                     </motion.div>
                   )}
@@ -152,7 +180,7 @@ export default function Contact({ config }: ContactProps) {
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             onClick={() => setTimeline(opt.value)}
-                            className={`relative flex flex-col items-start p-5 rounded-[1.2rem] border transition-all cursor-pointer ${
+                            className={`relative flex flex-col items-start p-5 rounded-[1.75rem] border transition-all cursor-pointer ${
                               timeline === opt.value
                                 ? "border-white/[0.24] bg-white/[0.11]"
                                 : "border-white/[0.08] bg-white/[0.03] hover:border-white/[0.16]"
@@ -199,14 +227,14 @@ export default function Contact({ config }: ContactProps) {
                           placeholder="How should we address you?"
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          className="w-full bg-white/[0.04] border border-white/[0.1] rounded-xl px-5 py-4 text-white text-sm placeholder-white/30 focus:outline-none focus:border-white/25 transition-colors"
+                          className="w-full bg-white/[0.04] border border-white/[0.1] rounded-[1.6rem] px-5 py-4 text-white text-sm placeholder-white/30 focus:outline-none focus:border-white/25 transition-colors"
                         />
                         <input
                           type="email"
                           placeholder="you@example.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="w-full bg-white/[0.04] border border-white/[0.1] rounded-xl px-5 py-4 text-white text-sm placeholder-white/30 focus:outline-none focus:border-white/25 transition-colors"
+                          className="w-full bg-white/[0.04] border border-white/[0.1] rounded-[1.6rem] px-5 py-4 text-white text-sm placeholder-white/30 focus:outline-none focus:border-white/25 transition-colors"
                         />
                       </div>
                     </motion.div>
@@ -215,7 +243,10 @@ export default function Contact({ config }: ContactProps) {
 
                 <div className="mt-8 flex items-center gap-3">
                   {stepIndex > 0 && (
-                    <Button variant="ghost" onClick={() => setStepIndex(stepIndex - 1)}>
+                    <Button
+                      variant="ghost"
+                      onClick={() => setStepIndex(stepIndex - 1)}
+                    >
                       Back
                     </Button>
                   )}
@@ -248,51 +279,117 @@ export default function Contact({ config }: ContactProps) {
                   You&apos;re in
                 </h3>
                 <p className="text-sm text-white/60 leading-relaxed">
-                  We&apos;ll be in touch within 24 hours with a personalized plan.
-                  From site check to delivery — we guide everything.
+                  We&apos;ll be in touch within 24 hours with a personalized
+                  plan. From site check to delivery — we guide everything.
                 </p>
               </motion.div>
             )}
           </div>
 
           {/* Right — Sidebar */}
-          <motion.aside
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            viewport={{ once: true }}
-            className="surface-panel-strong rounded-[2rem] p-6 h-fit lg:sticky lg:top-20"
-          >
-            <p className="text-[11px] uppercase tracking-[0.2em] text-white/40 mb-2">
-              Your pod
-            </p>
-            <h3 className="text-3xl font-medium text-white">
-              {formatPrice(price)}
-            </h3>
-            <p className="mt-3 text-sm text-white/50">
-              {config.environment.charAt(0).toUpperCase() + config.environment.slice(1)}
-              {location ? ` · ${location}` : ""}
-            </p>
+          <div className="flex flex-col gap-4 h-fit lg:sticky lg:top-20">
+            {/* Price card */}
+            <motion.aside
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              viewport={{ once: true }}
+              className="surface-panel-strong rounded-[2rem] p-6"
+            >
+              <p className="text-[11px] uppercase tracking-[0.2em] text-white/40 mb-2">
+                Your pod
+              </p>
+              <h3 className="text-3xl font-medium text-white">
+                {formatPrice(price)}
+              </h3>
+              <p className="text-xs text-white/40 mt-1">
+                ~{formatPrice(Math.round(price / 120))}/mo with financing
+              </p>
+              <p className="mt-3 text-sm text-white/50">
+                {config.environment.charAt(0).toUpperCase() +
+                  config.environment.slice(1)}
+                {location ? ` · ${location}` : ""}
+              </p>
 
-            <div className="mt-8 space-y-4">
-              <div className="rounded-[1.4rem] border border-white/[0.10] bg-white/[0.045] p-4">
-                <p className="text-[11px] text-white/40 uppercase tracking-wider mb-2">
-                  What happens next
-                </p>
-                <p className="text-sm text-white/60 leading-relaxed">
-                  We align on site, timing, and fit. Then move to design confirmation and scheduling.
-                </p>
+              <div className="mt-6 space-y-3">
+                <div className="rounded-[1.4rem] border border-white/[0.10] bg-white/[0.045] p-4">
+                  <p className="text-[11px] text-white/40 uppercase tracking-wider mb-2">
+                    What happens next
+                  </p>
+                  <div className="space-y-2">
+                    {[
+                      "Free 15-min intro call",
+                      "Site feasibility check",
+                      "Locked pricing & timeline",
+                    ].map((step, i) => (
+                      <div key={step} className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-[9px] text-[#8de4d4]">
+                          {i + 1}
+                        </span>
+                        <span className="text-[13px] text-white/60">
+                          {step}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div className="rounded-[1.4rem] border border-white/[0.10] bg-white/[0.045] p-4">
-                <p className="text-[11px] text-white/40 uppercase tracking-wider mb-2">
-                  Why this feels easier
-                </p>
-                <p className="text-sm text-white/60 leading-relaxed">
-                  One team handles everything — permitting, delivery, setup. You just choose where.
-                </p>
-              </div>
-            </div>
-          </motion.aside>
+            </motion.aside>
+
+            {/* FAQ accordion */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7, delay: 0.2 }}
+              viewport={{ once: true }}
+              className="rounded-[2rem] border border-white/[0.10] bg-white/[0.03] overflow-hidden"
+            >
+              <p className="px-6 pt-5 pb-3 text-[11px] uppercase tracking-[0.2em] text-white/40">
+                Common questions
+              </p>
+              {FAQ_ITEMS.map((faq, i) => (
+                <div key={i} className="border-t border-white/[0.06]">
+                  <button
+                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                    className="w-full flex items-center justify-between px-6 py-4 text-left cursor-pointer hover:bg-white/[0.03] transition-colors"
+                  >
+                    <span className="text-[13px] text-white/70 pr-4">
+                      {faq.q}
+                    </span>
+                    <motion.svg
+                      animate={{ rotate: openFaq === i ? 180 : 0 }}
+                      transition={{ duration: 0.25 }}
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.3)"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      className="shrink-0"
+                    >
+                      <polyline points="6 9 12 15 18 9" />
+                    </motion.svg>
+                  </button>
+                  <AnimatePresence>
+                    {openFaq === i && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="overflow-hidden"
+                      >
+                        <p className="px-6 pb-4 text-[12px] text-white/45 leading-relaxed">
+                          {faq.a}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ))}
+            </motion.div>
+          </div>
         </div>
       </div>
     </section>

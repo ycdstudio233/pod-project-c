@@ -7,6 +7,8 @@ import SizeStep from "@/components/configurator/SizeStep";
 import FinishStep from "@/components/configurator/FinishStep";
 import EnvironmentStep from "@/components/configurator/EnvironmentStep";
 import Summary from "@/components/sections/Summary";
+import Process from "@/components/sections/Process";
+import Testimonials from "@/components/sections/Testimonials";
 import Contact from "@/components/sections/Contact";
 import ProgressDock from "@/components/ui/ProgressBar";
 import {
@@ -143,6 +145,16 @@ export default function Home() {
           config={config}
           onStartProject={() => scrollTo("contact")}
         />
+      </div>
+
+      {/* Process */}
+      <div id="process">
+        <Process />
+      </div>
+
+      {/* Testimonials */}
+      <div id="testimonials">
+        <Testimonials />
       </div>
 
       {/* Contact */}
